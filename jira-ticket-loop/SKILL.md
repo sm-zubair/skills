@@ -1,7 +1,8 @@
 ---
 name: jira-ticket-loop
-description: 'Pull Jira tickets in "To Do" and implement them end to end: read description, comments and subtasks, rank by epic and due date, branch per ticket, move each to In Progress, code, verify, comment, then transition forward. Use when the user asks to work the Jira backlog, pick up todo tickets, "start on the tickets", or run the ticket loop.'
+description: 'Pull Jira tickets in "To Do" and implement them end to end: read description, comments and subtasks, rank by epic and due date, branch per ticket, move each to In Progress, code, verify, comment, then transition forward. User-invoked only (@jira-ticket-loop) — deliberately not advertised to the model.'
 license: MIT
+disable-model-invocation: true
 ---
 
 # Jira ticket loop
