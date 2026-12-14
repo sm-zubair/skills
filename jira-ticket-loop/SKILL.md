@@ -1,4 +1,4 @@
----
+﻿---
 name: jira-ticket-loop
 description: 'Pull Jira tickets in "To Do" and implement them end to end: read description, comments and subtasks, rank by epic and due date, branch per ticket, move each to In Progress, code, verify, comment, then transition forward. User-invoked only (@jira-ticket-loop) — deliberately not advertised to the model.'
 license: MIT
@@ -7,22 +7,23 @@ disable-model-invocation: true
 
 # Jira ticket loop
 
-Take every To Do ticket, implement it on its own branch, keep Jira in sync: **To Do → In Progress → (next status)**.
+Take the selected To Do tickets, implement each on its own branch, keep Jira in sync: **To Do → In Progress → (next status)**.
 
 ## 1. Connect once
 
-- `getAccessibleAtlassianResources` → `cloudId`. Pass `cloudId` as a **top-level** argument on every call; reuse it for the whole run.
+- `getAccessibleAtlassianResources` -> `cloudId`. Pass `cloudId` as a **top-level** argument on every call; reuse it for the whole run.
 - Nothing gets coded before the ticket is fully read (step 3).
 
-## 2. Fetch the backlog
+## 2. Pick the space/project and tickets
 
-```
-project = <KEY> AND status = "To Do" ORDER BY duedate ASC
-```
-
-- Ask which project only if several are plausible. Add `assignee = currentUser()` only if the user says "mine".
-- `searchJiraIssuesUsingJql` first for keys, then `getJiraIssue` per key.
-
+1. **List spaces first.** Call `listJiraProjects` (paged) and show every available Jira space/project (key, name). Do not guess.
+2. **Ask the user to select one space/project** whose tickets need to be done. Wait for the answer; if only one exists, confirm it.
+3. **Fetch the backlog** for the selected project:
+   ```
+   project = <KEY> AND status = "To Do" ORDER BY duedate ASC
+   ```
+   Add `assignee = currentUser()` only if the user says "mine". `searchJiraIssuesUsingJql` first for keys, then `getJiraIssue` per key.
+4. **Ask what to do.** Show the found tickets (key, summary, due/epic). Ask if they want to do all tickets or only selected ones. If selected, present an interactive multi-select (use the `question` tool, `multiple: true`) listing each ticket as an option; proceed with only the chosen tickets. If none chosen or no tickets, stop.
 ## 3. Read before you rank
 
 For each candidate ticket collect:
